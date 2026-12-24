@@ -24,7 +24,7 @@ export const NL = 14;
 /** 全场景共享 */
 export const U = {
   uTime: { value: 0 }, tN3: { value: null }, tP: { value: null }, uKey: { value: new Vector3(-0.42, 0.62, 0.66).normalize() }, uKeyC: { value: C3(0xcfe0ff, 0.55) }, uUp: { value: C3(0x6f93d8, 0.42) }, uDn: { value: C3(0x3a4f8c, 0.22) },
-  tSh: { value: null }, uShM: { value: new Matrix4() }, uShK: { value: new Vector3(1, 0.01, 30) }, uGp: { value: new Vector3(0, 8, -20) }, uGc: { value: C3(0xbfd8ff, 1) }, uGr: { value: 9 }, uFogC: { value: C3(0x3e66ac) }, uFog: { value: new Vector2(22, 0.012) },
+  tSh: { value: null }, uShM: { value: new Matrix4() }, uShK: { value: new Vector3(1, 0.01, 30) }, uGp: { value: new Vector3(0, 8, -20) }, uGc: { value: C3(0xbfd8ff, 1) }, uGr: { value: 9 }, uFogC: { value: C3(0x3e66ac) }, uFog: { value: new Vector2(22, 0.012) }, uWin: { value: new Vector3(1e3, 1, 1) },
   uL: { value: Array.from({ length: NL }, () => new Vector4(0, 0, 0, 1)) }, uLc: { value: Array.from({ length: NL }, () => new Vector3()) },
 };
 /** 摆灯：list = [[x,y,z,半径,颜色,强度], ...] */
@@ -32,7 +32,7 @@ export function lights(list) { for (let i = 0; i < NL; i++) { const l = list[i];
 
 const VERT = `attribute float edge; varying vec3 vP,vN; varying vec2 vL; varying float vE; void main(){ vec4 p=vec4(position,1.); vL=position.xy; vE=edge; p=modelMatrix*p; vP=p.xyz; vN=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*viewMatrix*p; }`;
 const FRAG = `precision highp sampler3D; uniform sampler3D tN3; uniform sampler2D tSh,tMask,tP; varying vec3 vP,vN; varying vec2 vL; varying float vE;
-uniform vec3 uCol,uCol2,uEm,uKey,uKeyC,uUp,uDn,uGp,uGc,uFogC,uShK; uniform vec2 uGy,uFog; uniform vec4 uMb,uL[${NL}]; uniform vec3 uLc[${NL}]; uniform mat4 uShM; uniform float uGr,uTime,uTrans,uFoil,uSeed,uWrap,uRough,uEmR,uTx;
+uniform vec3 uCol,uCol2,uEm,uKey,uKeyC,uUp,uDn,uGp,uGc,uFogC,uShK; uniform vec2 uGy,uFog; uniform vec4 uMb,uL[${NL}]; uniform vec3 uLc[${NL}]; uniform mat4 uShM; uniform vec3 uWin; uniform float uWn,uGr,uTime,uTrans,uFoil,uSeed,uWrap,uRough,uEmR,uTx;
 float h1(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
 float shadow(vec3 p){ vec4 s=uShM*vec4(p,1.); vec3 q=s.xyz*.5+.5; if(q.x<.001||q.y<.001||q.x>.999||q.y>.999) return 1.; float a=h1(vec3(gl_FragCoord.xy,uTime*613.7))*6.283,z=q.z-uShK.y; float b=0.,n=0.;
  for(int i=0;i<8;i++){ float f=sqrt((float(i)+.5)/8.); a+=2.39996; float d=texture2D(tSh,q.xy+vec2(cos(a),sin(a))*f*uShK.x*1.5).r; if(d<z){ b+=d; n+=1.; } } if(n<.5) return 1.; float w=clamp((z-b/n)*uShK.z,.10,1.9)*uShK.x; float r=0.; for(int i=0;i<12;i++){ float f=sqrt((float(i)+.5)/12.); a+=2.39996; r+=step(z,texture2D(tSh,q.xy+vec2(cos(a),sin(a))*f*w).r); } return r/12.; }
@@ -50,13 +50,13 @@ void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vP); if(!gl_FrontFa
  #endif
  if(vE<.5) L+=uGc*G*beh*(uTrans*.8+uWrap*rim*rim*3.); else { vec3 dd=normalize(uGp-vP); L+=uGc*G*beh*(.35+1.9*max(dot(N,dd),0.)); }
  vec3 o=alb*L; o=mix(o,alb*alb*L*.55+alb*sp*2.6+alb*uGc*G*.35,uFoil);
- if(uEmR>0.){ o+=uEm*(.84+.24*m1+.34*(ph-.5)); }
+ if(uEmR>0.){ float lit=uWn>.5?mix(1.,uWin.z,smoothstep(uWin.x-uWin.y,uWin.x,vP.x)):1.; if(uWn>.5) o*=.25+.75*lit; o+=uEm*lit*(.84+.24*m1+.34*(ph-.5)); }
  float f=1.-exp(-max(0.,cameraPosition.z-vP.z-uFog.x)*uFog.y); o=mix(o,uFogC*(.35+.65*G),f*(1.-.8*step(.5,uEmR)));
  gl_FragColor=vec4(max(o,0.),1.); }`;
 let sd = 0;
 /** o: color, top(渐变上端色), gy:[y0,y1], trans 透光, wrap 边缘透光, foil 烫金, em 自发光色, emk */
 export function paperMat(o = {}, c) {
-  const u = { ...U, uCol: { value: C3(o.color ?? 0xffffff) }, uCol2: { value: C3(o.top ?? o.color ?? 0xffffff) }, uGy: { value: new Vector2(...(o.gy ?? [0, 1])) }, uEm: { value: C3(o.em ?? 0, o.emk ?? 1) }, uEmR: { value: o.em ? 1 : 0 }, uTrans: { value: o.trans ?? 0.25 }, uWrap: { value: o.wrap ?? 0.35 }, uFoil: { value: o.foil ?? 0 }, uRough: { value: o.rough ?? 1 }, uTx: { value: o.tx ?? 0.30 }, uSeed: { value: (sd = (sd + 0.137) % 1) }, tMask: { value: c?.tex ?? null }, uMb: { value: new Vector4(...(c?.mb ?? [0, 0, 1, 1])) } };
+  const u = { ...U, uCol: { value: C3(o.color ?? 0xffffff) }, uCol2: { value: C3(o.top ?? o.color ?? 0xffffff) }, uGy: { value: new Vector2(...(o.gy ?? [0, 1])) }, uEm: { value: C3(o.em ?? 0, o.emk ?? 1) }, uEmR: { value: o.em ? 1 : 0 }, uWn: { value: o.win ? 1 : 0 }, uTrans: { value: o.trans ?? 0.25 }, uWrap: { value: o.wrap ?? 0.35 }, uFoil: { value: o.foil ?? 0 }, uRough: { value: o.rough ?? 1 }, uTx: { value: o.tx ?? 0.30 }, uSeed: { value: (sd = (sd + 0.137) % 1) }, tMask: { value: c?.tex ?? null }, uMb: { value: new Vector4(...(c?.mb ?? [0, 0, 1, 1])) } };
   return new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, defines: c?.tex ? { MASK: 1 } : {}, side: DoubleSide });
 }
 /** 剪一张纸放进场景：sheet(父, [x0,y0,x1,y1], z, 样式, draw) */

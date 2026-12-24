@@ -10,7 +10,7 @@ export class Row {
   constructor(par, z, box, ppm, pal) { Object.assign(this, { z, box, ppm, pal, L: Object.fromEntries(ORD.map(([k]) => [k, []])) }); this.g = new Group(); this.g.position.z = z; par.add(this.g); this.ox = this.oy = 0; }
   on(k, f) { const x = this.ox, y = this.oy; this.L[k].push((g) => { g.save(); g.translate(x, y); f(g); g.restore(); }); return this; }
   build() {
-    const p = this.pal, S = { glow: { color: 0xffc46a, em: p.glow ?? 0xff9c3a, emk: p.gk ?? 1.5, noshadow: 1, rough: 0.7 }, inner: { color: p.inner ?? 0x7a3a16, em: p.innerEm ?? 0x7a2f0a, emk: 0.30, trans: 0.2, noshadow: 1 }, wall: { color: p.wall, top: p.wallTop, gy: p.gy }, roof: { color: p.roof, top: p.roofTop ?? p.roof, gy: p.gy }, trim: { color: p.trim, top: p.trimTop ?? p.trim, gy: p.gy }, snow: { color: p.snow, wrap: 0.6 } };
+    const p = this.pal, S = { glow: { color: 0xffc46a, em: p.glow ?? 0xff9c3a, emk: p.gk ?? 1.5, win: 1, noshadow: 1, rough: 0.7 }, inner: { color: p.inner ?? 0x7a3a16, em: p.innerEm ?? 0x7a2f0a, emk: 0.30, win: 1, trans: 0.2, noshadow: 1 }, wall: { color: p.wall, top: p.wallTop, gy: p.gy }, roof: { color: p.roof, top: p.roofTop ?? p.roof, gy: p.gy }, trim: { color: p.trim, top: p.trimTop ?? p.trim, gy: p.gy }, snow: { color: p.snow, wrap: 0.6 } };
     for (const [k, dz] of ORD) if (this.L[k].length) { const m = sheet(this.g, this.box, dz, { ppm: this.ppm, th: k === 'wall' ? 0.13 : k === 'snow' ? 0.09 : 0.06, trans: 0.2, wrap: 0.55, ...S[k] }, (g) => this.L[k].forEach((f) => f(g))); this[k] = m; } return this;
   }
   at(x, y) { this.ox = x; this.oy = y; return this; }
