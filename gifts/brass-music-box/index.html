@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>黄铜八音盒</title>
+<meta name="description" content="一只等你上弦的黄铜八音盒。">
+<meta name="theme-color" content="#0b0604">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../../vendor/three/three.bundle.min.js"}}</script>
+<link rel="modulepreload" href="../../vendor/three/three.bundle.min.js">
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<p id="poster"></p>
+<div id="ring" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <svg viewBox="-120 -120 240 240" aria-hidden="true">
+    <circle class="track" r="100"/>
+    <circle id="prog" r="100" pathLength="1" transform="rotate(-90)"/>
+    <g id="head"><path d="M -8 -110 L 4 -100 L -8 -90"/></g>
+    <g class="arrow"><path d="M -34.2 -94 A 100 100 0 0 1 64.3 -76.6"/><path d="M 53 -80.5 L 66.5 -75 L 63 -89.5"/></g>
+  </svg>
+</div>
+<div id="hint"><span id="hintText"></span></div>
+<p id="desc" class="sr" aria-live="polite"></p>
+<button id="mute" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4l4.6 4V5.500l-4.600 4z"/><path class="on" d="M15.300 9a4.200 4.200 0 0 1 0 6M17.800 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>
+<button id="replay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.200 12a6.800 6.800 0 1 0 2.100-4.900M7.600 3.600v3.900h3.900"/></svg><span></span></button>
+<div id="load" role="status"><i></i><span></span></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
