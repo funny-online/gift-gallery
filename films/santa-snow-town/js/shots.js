@@ -26,7 +26,7 @@ const setTeam = (g, v) => { g.position.set(v[0], v[1], v[2]); g.scale.setScalar(
 /** 把一组画好的纸片换到 (px,py) 为转轴 */
 const pivot = (S, px, py, f) => { const A = new Group(), B = new Group(); A.position.set(px, py, 0); B.position.set(-px, -py, 0); A.add(B); S.add(A); f(B); return A; };
 /** 盖住镜头的云：dx/dy 为画面单位的偏移，k=0 时正好满屏 */
-const veil = (S, seed, side) => { const G = cloudCurtain(S, 0, side ? 4.6 : 4.4, side ? 12 : 11.5, seed); return (c, k) => { G.visible = Math.abs(k) < 1; if (!G.visible) return; const d = 11; G.position.set(c.position.x + (side ? k * 8.6 : 0), c.position.y + (side ? 0 : k * 12.5), c.position.z - d); }; };
+const veil = (S, seed, side) => { const G = cloudCurtain(S, 0, side ? 4.6 : 4.4, side ? 12 : 11.5, seed); return (c, k) => { G.visible = Math.abs(k) < 1; if (!G.visible) return; c.updateMatrixWorld(); G.quaternion.copy(c.quaternion); G.position.set(side ? k * 8.6 : 0, side ? 0 : k * 12.5, -11).applyMatrix4(c.matrixWorld); }; };
 /** 两个镜头之间的一阵金光：k 从 0 到 1 */
 const flash = (g, k) => ({ ...g, ex: (g.ex ?? 1) * (1 + 0.9 * k), bloom: (g.bloom ?? 0.14) + 0.42 * k });
 const W = 0xffa04c, SNOW = [[-9, -1, -16, 9, 19, 9], { size: 0.075, seed: 21 }];
@@ -183,7 +183,7 @@ export const SHOTS = {
     const t = team(S, 2); const fly = track([[-0.6, -4.6, 6.4, 1.2, 0.72, 16], [0.5, -3.3, 7.5, 0.6, 0.69, 12], [1.75, -2.35, 8.15, 0.2, 0.66, 10], [3.5, -1.3, 8.9, -0.5, 0.63, 9]]); const D = comet(S, (q) => tail(fly(q)), -0.5, 3.46, { n: 1700, s: 0.95, w: 1.5, drift: 0.16, vx: -3.0, vy: -0.7, life: 1.3, k: 1.2, head: 0.01, drag: 0.5 }); strays(S, 60);flakes(S, 500, ...SNOW);
     const v0 = veil(S, 3), v1 = veil(S, 6, 1), cam = rail([[0, 0, 7.2, 24.6, 0, 7.6, 0], [1.75, 0, 8, 24, 0, 8, 0], [T[8] - T[7], 0.25, 8.3, 23.0, 0.25, 8.4, 0]]);
     return (s, c) => {
-      const v = cam(s, c); mood({ gp: [-1.4, 11, -20], gr: 9 }); mv.forEach(([G, k]) => (G.position.x = (1.75 - s) * k)); const f = fly(s); f[1] += 0.10 * Math.sin(s * 2.4); setTeam(t, f); gallop(t, s + 1.3); D.at(s); v0(c, -smooth(s, -0.05, 0.55)); v1(c, 1 - smooth(s, 2.86, 3.42));
+      const v = cam(s, c); mood({ gp: [1.6, 6.4, -20], gr: 8 }, { gp: [-1.4, 11, -20], gr: 9 }, smooth(s, 0.05, 0.7)); mv.forEach(([G, k]) => (G.position.x = (1.75 - s) * k)); const f = fly(s); f[1] += 0.10 * Math.sin(s * 2.4); setTeam(t, f); gallop(t, s + 1.3); D.at(s); v0(c, -smooth(s, -0.05, 0.55)); v1(c, 1 - smooth(s, 2.86, 3.42));
       lights([[f[0] + 0.95, f[1] + 1.25, f[2] + 1.2, 5, 0xffb060, 1.4], [f[0] + 4.35, f[1] + 1.85, f[2] + 1.2, 5, 0xffc080, 0.9], [0, 4.0, -7.6, 6, 0xffa850, 2.2], [-2.6, 3.4, -5.8, 5, W, 1.4], [2.8, 3.4, -5.8, 5, W, 1.4], [0, 2.2, -3.0, 5, 0xffa850, 1.3], [1.6, 8.6, -13.6, 5, W, 1.2]]); return { focus: v[2], shC: [0, 7, -5], shS: 14 }; };
   },
   /** 九 奔月：巨大的月亮前一行剪影，女孩牵着小熊目送 */
@@ -198,7 +198,7 @@ export const SHOTS = {
     const ch = (s, x, y, h, box, o, font) => { const G = new Group(); G.position.set(x, y, 1.0); S.add(G); sheet(G, [-box, -box, box, box], 0, { nocast: 1, ...o }, (g) => text(g, s, 0, 0, h, font)); return G; }, ti = [...'圣诞快乐'].map((s, i) => ch(s, (i - 1.5) * 1.62, 13.86 + 0.10 * Math.cos((i - 1.5) * 1.1), 1.34, 0.9, { color: 0xffd888, em: 0xffac40, emk: 0.95, foil: 0.25, ppm: 190, th: 0.07, trans: 0.5 })), su = [...'愿你也被这个夜晚温柔以待'].map((s, i) => ch(s, (i - 5.5) * 0.49, 12.80, 0.41, 0.3, { color: 0xfff0dc, em: 0xffd8a8, emk: 1.3, ppm: 230, th: 0.02, noshadow: 1 }, '400 100px "Gift Kai"'));
     const v1 = veil(S, 6, 1), D0 = at(25) - T[8], D1 = at(26) - T[8], cam = rail([[0, 0.5, 5.0, 14.2, 0.45, 5.5, 0], [0.9, 0.42, 5.4, 15.8, 0.4, 5.9, 0], [3.46, 0, 8, 23.8, 0, 8, 0], [T[9] - T[8], 0, 8.15, 25.0, 0, 8.15, 0]]);
     return (s, c) => {
-      const v = cam(s, c); mood({ gp: [0.2, 9.6, -21], gr: 9, gc: [0xffc478, 1.2], keyC: [0xe8d0ff, 0.40], up: [0x8c90f0, 0.40] }); v1(c, -smooth(s, -0.05, 0.55)); const f = fly(s); f[1] += 0.08 * Math.sin(s * 2.2) * Math.min(1, f[3] * 2); setTeam(t, f); t.visible = f[3] > 0.03 && s < 7.62; gallop(t, s + 2.1); D.at(s); twk.at(s);
+      const v = cam(s, c); mood({ gp: [-1.4, 7.7, -20], gr: 9 }, { gp: [0.2, 9.6, -21], gr: 9, gc: [0xffc478, 1.2], keyC: [0xe8d0ff, 0.40], up: [0x8c90f0, 0.40] }, smooth(s, 0.05, 0.7)); v1(c, -smooth(s, -0.05, 0.55)); const f = fly(s); f[1] += 0.08 * Math.sin(s * 2.2) * Math.min(1, f[3] * 2); setTeam(t, f); t.visible = f[3] > 0.03 && s < 7.62; gallop(t, s + 2.1); D.at(s); twk.at(s);
       ti.forEach((G, i) => { const a = s - D0 - i * BEAT / 2; G.visible = a > 0; G.scale.setScalar(0.6 + 0.4 * spring(a, 10, 6)); G.position.y = 13.86 + 0.10 * Math.cos((i - 1.5) * 1.1) - 0.5 * (1 - smoother(a, 0, 0.45)); }); su.forEach((G, i) => { const a = s - D1 - i * 0.07; G.visible = a > 0; G.scale.setScalar(Math.max(0.01, smoother(a, 0, 0.35))); });
       kid.head.rotation.z = -0.03 + 0.035 * Math.sin(s * 1.3); kid.rotation.z = 0.008 * Math.sin(s * 1.1); rab.forEach((r, i) => (r.position.y = hop(s - 1.6 - i * 0.22, 0.32, 0.20) + hop(s - 5.3 - i * 0.18, 0.32, 0.14)));
       lights([[f[0] + 0.55, f[1] + 0.65, f[2] + 0.9, 3 * Math.max(0.1, f[3] / 0.545), 0xffb060, 0.7], [0, 4.4, -11.6, 6, 0xffa850, 2.0], [-4, 4.2, -11.6, 5, W, 1.2], [4, 4.2, -11.6, 5, W, 1.2], [0.2, 3.6, 2.0, 4.0, 0xffb068, 0.9]]); return { focus: v[2], shC: [0, 7, -4], shS: 14, fade: 1 - smooth(s, 8.18, 8.62) }; };
