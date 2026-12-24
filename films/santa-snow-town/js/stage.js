@@ -6,7 +6,7 @@ const HAL = (i, b) => { let f = 1, r = 0; i++; while (i > 0) { f /= b; r += f * 
 export const TIER = { high: { msaa: 4, ao: 9, dof: 56, sh: 4096 }, mid: { msaa: 4, ao: 7, dof: 40, sh: 3072 }, draft: { msaa: 0, ao: 4, dof: 20, sh: 2048 } };
 export class Stage {
   constructor(canvas, W, H, q) {
-    const T = this.T = TIER[q], R = this.R = new WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true }); R.toneMapping = NoToneMapping; R.outputColorSpace = LinearSRGBColorSpace; R.setPixelRatio(1); R.setSize(W, H, false); R.setClearColor(0x000000, 1); R.info.autoReset = false;
+    const T = this.T = TIER[q], R = this.R = new WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true }); R.toneMapping = NoToneMapping; R.outputColorSpace = LinearSRGBColorSpace; R.setPixelRatio(1); R.setSize(W, H, false); R.setClearColor(0x000000, 1); R.info.autoReset = false; R.setOpaqueSort((a, b) => a.renderOrder - b.renderOrder || a.z - b.z || a.id - b.id); // 由近到远画，被挡住的像素不再着色
     this.W = W; this.H = H; this.scene = new Scene(); this.cam = new PerspectiveCamera(35, W / H, 0.5, 120); this.scene.matrixWorldAutoUpdate = true; U.tN3.value = noiseTex(); U.tP.value = paperTex();
     const d = new DepthTexture(T.sh, T.sh, FloatType); d.minFilter = d.magFilter = NearestFilter; this.shRT = new WebGLRenderTarget(T.sh, T.sh, { depthTexture: d }); this.shCam = new OrthographicCamera(-1, 1, 1, -1, 1, 400); this.shCam.layers.set(1); this.shMat = new ShaderMaterial({ vertexShader: 'void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'void main(){ gl_FragColor=vec4(1.); }', side: 2 }); U.tSh.value = d;
     this.post = new Post(R, T); this.post.size(W, H);
