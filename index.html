@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>礼物橱窗</title>
+<meta name="description" content="一组可以亲手打开的电子礼物。">
+<meta name="theme-color" content="#120a06">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<style>
+:root { --ink: #f1dfc1; --dim: #b89a72; --brass: #e2b06a; --ground: #120a06; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--ground); color: var(--ink); font: 600 17px/1.75 "Gift Latin", "Gift Song", serif; min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr); }
+a { color: inherit; }
+.pane { position: relative; min-height: 100vh; display: block; overflow: hidden; }
+.pane img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 46% 50%; transition: transform 1.6s cubic-bezier(.2, .7, .2, 1); }
+.pane:hover img { transform: scale(1.018); }
+.pane::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 72%, var(--ground)); pointer-events: none; }
+main { display: flex; flex-direction: column; justify-content: center; padding: 48px clamp(28px, 4vw, 72px) 48px clamp(20px, 2vw, 36px); max-width: 620px; }
+h1 { font-size: clamp(34px, 3.4vw, 50px); line-height: 1.25; letter-spacing: .06em; text-wrap: balance; }
+main > p { margin-top: 16px; color: var(--dim); max-width: 26em; }
+form { margin-top: 34px; display: grid; gap: 18px; }
+label { display: grid; gap: 5px; color: var(--dim); font-size: 15px; }
+input, textarea { font: inherit; font-size: 18px; color: var(--ink); background: rgba(255, 220, 165, .055); border: 0; border-bottom: 1px solid rgba(226, 176, 106, .45); border-radius: 3px 3px 0 0; padding: 9px 11px; width: 100%; resize: none; }
+input:focus, textarea:focus { outline: none; border-bottom-color: var(--brass); background: rgba(255, 220, 165, .1); }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.act { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-top: 8px; }
+.go { background: linear-gradient(#edc588, #c98f48); color: #2a1407; text-decoration: none; border: 0; border-radius: 5px; padding: 11px 26px; font: inherit; font-size: 18px; cursor: pointer; box-shadow: inset 0 1px rgba(255, 245, 220, .65), 0 6px 22px rgba(0, 0, 0, .45); }
+.go:hover { filter: brightness(1.07); } .copy { background: none; border: 0; color: var(--ink); font: inherit; cursor: pointer; padding: 11px 2px; text-decoration: underline; text-decoration-color: rgba(226, 176, 106, .55); text-underline-offset: 6px; }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+@media (max-width: 900px) { body { display: block; } .pane { min-height: 0; height: 58vh; } .pane::after { background: linear-gradient(transparent 68%, var(--ground)); } main { padding: 8px 24px 56px; max-width: none; } form { margin-top: 26px; } }
+@media (prefers-reduced-motion: reduce) { .pane img { transition: none; } }
+</style>
+</head>
+<body>
+<a class="pane" id="pane" href="gifts/brass-music-box/" aria-label="打开黄铜八音盒"><img src="gifts/brass-music-box/cover.jpg" alt="木桌上打开的黄铜八音盒，珐琅花托着写有名字的铭牌" width="1440" height="900"></a>
+<main>
+  <h1>黄铜八音盒</h1>
+  <p>拧紧发条，盒盖打开，一朵珐琅花把对方的名字托到眼前。写好这三样，就可以送出去。</p>
+  <form id="f">
+    <div class="row"><label>送给<input name="to" maxlength="48" placeholder="小满" autocomplete="off"></label><label>落款<input name="from" maxlength="40" placeholder="阿舟" autocomplete="off"></label></div>
+    <label>祝福语<textarea name="message" rows="3" maxlength="400" placeholder="愿你被时光温柔地上弦，&#10;每一次转动，都有花开。"></textarea></label>
+    <div class="act"><button class="go" type="submit">打开礼物</button><button class="copy" type="button" id="copy">复制链接</button></div>
+  </form>
+</main>
+<script>
+const f = document.getElementById('f'), link = () => { const u = new URL('gifts/brass-music-box/', location.href); u.search = u.hash = ''; for (const [k, v] of new FormData(f)) if (v.trim()) u.searchParams.set(k, v.trim()); const t = (f.to.value + f.message.value).trim(); if (t && !/[\u3400-\u9fff]/.test(t)) u.searchParams.set('lang', 'en'); return u.href; };
+f.addEventListener('input', () => { document.getElementById('pane').href = link(); });
+f.addEventListener('submit', (e) => { e.preventDefault(); location.href = link(); });
+const c = document.getElementById('copy'); c.onclick = async () => { try { await navigator.clipboard.writeText(link()); c.textContent = '链接已复制'; } catch { prompt('复制这个链接', link()); } setTimeout(() => { c.textContent = '复制链接'; }, 2200); };
+</script>
+</body>
+</html>
